@@ -7,6 +7,8 @@ import manifest from "./manifest";
 import workbox from "./workbox.config";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 const isDevHost = process.env.npm_lifecycle_event === "dev:host";
 
 // Enable HTTPS (required for camera access, etc.)
@@ -29,29 +31,24 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.ts"],
   },
-  plugins: [
-    react({
-      jsxImportSource: "@emotion/react",
-      babel: {
-        plugins: ["@emotion/babel-plugin"],
-        compact: true,
-      },
-    }),
-    DEV_ENABLE_HTTPS && basicSsl(),
-    // Generate QR code for npm run dev:host
-    qrcode({ filter: (url) => /^https?:\/\/192\.168\.0\./.test(url) }),
-    // https://vite-pwa-org.netlify.app/
-    VitePWA({
-      manifest, // manifest.ts
-      devOptions: {
-        enabled: DEV_ENABLE_PWA,
-        type: "module",
-      },
-      registerType: "prompt",
-      workbox, // workbox.config.ts
-      includeAssets: ["**/*", "sw.js", "!splash-screens/**/*"],
-    }),
-  ],
+  plugins: [react({
+    jsxImportSource: "@emotion/react",
+    babel: {
+      plugins: ["@emotion/babel-plugin"],
+      compact: true,
+    },
+  }), DEV_ENABLE_HTTPS && basicSsl(), // Generate QR code for npm run dev:host
+  qrcode({ filter: (url) => /^https?:\/\/192\.168\.0\./.test(url) }), // https://vite-pwa-org.netlify.app/
+  VitePWA({
+    manifest, // manifest.ts
+    devOptions: {
+      enabled: DEV_ENABLE_PWA,
+      type: "module",
+    },
+    registerType: "prompt",
+    workbox, // workbox.config.ts
+    includeAssets: ["**/*", "sw.js", "!splash-screens/**/*"],
+  }), cloudflare()],
   resolve: {
     extensions: [".tsx", ".ts", ".jsx", ".js", ".json", ".mjs", ".mts"],
     dedupe: ["react", "react-dom", "@emotion/react"],
